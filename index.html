@@ -173,17 +173,22 @@ canvas {
 
 </div>
 
-<div class="modal" id="thankYouModal">
-    <div class="modal-content">
-        <h2>Thank You!</h2>
-        <p>
-            Thank you for participating in our survey.
-            We truly appreciate your time and feedback!
-        </p>
-        <button class="close-button" id="closeButton">
-            Close
-        </button>
-    </div>
+
+<div class="modal-content">
+    <h2>Congratulations!</h2>
+
+    <p>Your selected reward is:</p>
+
+    <h1 id="rewardResult">Special Gift</h1>
+
+    <p>
+        Thank you for participating in our survey!
+        We truly appreciate your time and feedback.
+    </p>
+
+    <button class="close-button" id="closeButton">
+        Close
+    </button>
 </div>
 
 <script>
@@ -198,21 +203,28 @@ const closeButton = document.getElementById("closeButton");
 
 const STORAGE_KEY = "luckySpinnerCompleted";
 
+
+
 const segments = [
     {
-        label: "1000 kyats",
-        probability: 80,
+        label: "Thank You Gift",
+        probability: 65,
         color: "#ff5252"
     },
     {
-        label: "2000 kyats",
-        probability: 15,
+        label: "Bonus Gift",
+        probability: 20,
         color: "#ffb800"
     },
     {
-        label: "3000 kyats",
-        probability: 5,
+        label: "Special Gift",
+        probability: 10,
         color: "#2196f3"
+    },
+    {
+        label: "Grand Gift",
+        probability: 5,
+        color: "#8e44ad"
     }
 ];
 
@@ -384,7 +396,10 @@ function spinWheel() {
             statusText.textContent =
                 "Your participation has been completed!";
 
-            modal.style.display = "flex";
+            document.getElementById("rewardResult").textContent =
+    selectedReward.label;
+
+modal.style.display = "flex";
 
         }
     }
