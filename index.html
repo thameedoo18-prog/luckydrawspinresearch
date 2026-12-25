@@ -752,8 +752,19 @@ function spinWheel() {
     const playerName = nameInput.value.trim();
     const phone = phoneInput.value.trim();
 
-    const selectedReward = chooseAvailableCategory();
+   // const selectedReward = chooseAvailableCategory();
+const rewardPool = createRewardPool();
+const selectedReward = rewardPool.length > 0
+    ? rewardPool[0]
+    : null;
 
+if (!selectedReward) {
+    statusText.textContent = "All reward quotas are full.";
+    spinning = false;
+    updateButton();
+    return;
+}
+    
     if (!selectedReward) {
         statusText.textContent = "All reward category quotas are full.";
         return;
