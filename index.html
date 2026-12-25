@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lucky Spinner | Thank You</title>
+<title>Lucky Spinner | Survey Rewards</title>
 
 <style>
 * {
@@ -15,20 +15,20 @@
 
 body {
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #17143b, #49308a);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #17143b, #49308a);
 }
 
 .container {
+    background: white;
     width: 100%;
     max-width: 480px;
-    background: white;
-    border-radius: 25px;
     padding: 35px 20px;
+    border-radius: 25px;
     text-align: center;
     box-shadow: 0 20px 60px rgba(0,0,0,.3);
 }
@@ -36,28 +36,27 @@ body {
 h1 {
     color: #49308a;
     font-size: 34px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .subtitle {
     color: #777;
-    font-size: 15px;
-    margin-bottom: 30px;
     line-height: 1.6;
+    margin-bottom: 30px;
 }
 
 .wheel-wrapper {
-    position: relative;
     width: 320px;
     height: 320px;
     max-width: 100%;
-    margin: 0 auto 30px;
+    margin: auto;
+    position: relative;
 }
 
 canvas {
     width: 100%;
     height: 100%;
-    transition: transform 5s cubic-bezier(.12,.75,.15,1);
+    display: block;
 }
 
 .pointer {
@@ -65,7 +64,7 @@ canvas {
     top: -5px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 5;
+    z-index: 2;
     width: 0;
     height: 0;
     border-left: 17px solid transparent;
@@ -74,6 +73,7 @@ canvas {
 }
 
 .spin-button {
+    margin-top: 30px;
     width: 85%;
     padding: 17px;
     border: none;
@@ -83,19 +83,18 @@ canvas {
     font-size: 19px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 7px 18px rgba(255,130,0,.3);
 }
 
 .spin-button:disabled {
     background: #aaa;
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 .status {
-    margin-top: 22px;
-    font-size: 14px;
+    margin-top: 20px;
     color: #777;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .modal {
@@ -103,7 +102,7 @@ canvas {
     position: fixed;
     inset: 0;
     z-index: 10;
-    background: rgba(0,0,0,.7);
+    background: rgba(0,0,0,.75);
     justify-content: center;
     align-items: center;
     padding: 20px;
@@ -116,12 +115,6 @@ canvas {
     padding: 35px 25px;
     border-radius: 22px;
     text-align: center;
-    animation: appear .35s ease;
-}
-
-@keyframes appear {
-    from { transform: scale(.7); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
 }
 
 .modal-content h2 {
@@ -142,11 +135,10 @@ canvas {
     border: none;
     padding: 13px 35px;
     border-radius: 30px;
-    font-size: 15px;
     cursor: pointer;
 }
 
-@media(max-width: 380px) {
+@media(max-width:380px) {
     .wheel-wrapper {
         width: 270px;
         height: 270px;
@@ -162,8 +154,8 @@ canvas {
     <h1>Lucky Spinner</h1>
 
     <p class="subtitle">
-        Thank you for taking part in our survey!<br>
-        Spin to enjoy your participation reward.
+        Thank you for participating in our survey!<br>
+        Enjoy your participation reward.
     </p>
 
     <div class="wheel-wrapper">
@@ -183,18 +175,14 @@ canvas {
 
 <div class="modal" id="thankYouModal">
     <div class="modal-content">
-
         <h2>Thank You!</h2>
-
         <p>
             Thank you for participating in our survey.
             We truly appreciate your time and feedback!
         </p>
-
         <button class="close-button" id="closeButton">
             Close
         </button>
-
     </div>
 </div>
 
@@ -208,125 +196,221 @@ const statusText = document.getElementById("status");
 const modal = document.getElementById("thankYouModal");
 const closeButton = document.getElementById("closeButton");
 
-const storageKey = "luckySpinnerParticipation";
+const STORAGE_KEY = "luckySpinnerCompleted";
 
 const segments = [
-    "Thank You",
-    "Bonus Gift",
-    "Special Gift",
-    "Surprise Gift"
+    {
+        label: "Thank You Gift",
+        probability: 80,
+        color: "#ff5252"
+    },
+    {
+        label: "Bonus Gift",
+        probability: 15,
+        color: "#ffb800"
+    },
+    {
+        label: "Special Gift",
+        probability: 5,
+        color: "#2196f3"
+    }
 ];
 
-const colors = [
-    "#ff5252",
-    "#ffb800",
-    "#2196f3",
-    "#8e44ad"
-];
+const total = segments.reduce(
+    (sum, item) => sum + item.probability, 0
+);
 
-let hasSpun = localStorage.getItem(storageKey) === "true";
-let spinning = false;
+const TWO_PI = Math.PI * 2;
+
 let rotation = 0;
+let spinning = false;
+
+const segmentAngles = [];
+let currentAngle = 0;
+
+segments.forEach(segment => {
+    const angle = TWO_PI * segment.probability / total;
+
+    segmentAngles.push({
+        start: currentAngle,
+        end: currentAngle + angle,
+        segment: segment
+    });
+
+    currentAngle += angle;
+});
 
 function drawWheel() {
 
     const center = 300;
     const radius = 290;
-    const angle = (Math.PI * 2) / segments.length;
 
-    segments.forEach((segment, index) => {
-
-        const start = index * angle;
-        const end = start + angle;
+    segmentAngles.forEach(item => {
 
         ctx.beginPath();
         ctx.moveTo(center, center);
-        ctx.arc(center, center, radius, start, end);
-        ctx.closePath();
 
-        ctx.fillStyle = colors[index];
+        ctx.arc(
+            center,
+            center,
+            radius,
+            item.start,
+            item.end
+        );
+
+        ctx.closePath();
+        ctx.fillStyle = item.segment.color;
         ctx.fill();
 
-        ctx.strokeStyle = "white";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 5;
         ctx.stroke();
 
         ctx.save();
 
         ctx.translate(center, center);
-        ctx.rotate(start + angle / 2);
 
-        ctx.fillStyle = "white";
+        ctx.rotate(
+            (item.start + item.end) / 2
+        );
+
+        ctx.fillStyle = "#ffffff";
         ctx.font = "bold 25px Arial";
         ctx.textAlign = "right";
 
-        ctx.fillText(segment, 255, 8);
+        ctx.fillText(
+            item.segment.label,
+            radius - 15,
+            8
+        );
 
         ctx.restore();
 
     });
 
     ctx.beginPath();
-    ctx.arc(center, center, 35, 0, Math.PI * 2);
+    ctx.arc(center, center, 35, 0, TWO_PI);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
+
 }
 
 drawWheel();
 
-function checkParticipation() {
+function selectReward() {
 
-    if (hasSpun) {
+    const random = Math.random() * total;
+    let accumulated = 0;
 
-        spinButton.disabled = true;
-        spinButton.textContent = "ALREADY PARTICIPATED";
+    for (const item of segments) {
 
-        statusText.textContent =
-            "Thank you! Your participation has already been recorded.";
+        accumulated += item.probability;
+
+        if (random < accumulated) {
+            return item;
+        }
 
     }
 
+    return segments[0];
 }
 
 function spinWheel() {
 
-    if (spinning || hasSpun) return;
+    if (spinning || localStorage.getItem(STORAGE_KEY)) {
+        return;
+    }
 
     spinning = true;
     spinButton.disabled = true;
 
     statusText.textContent = "Good luck!";
 
-    const extraRotation = 360 * 6 + Math.random() * 360;
+    const selectedReward = selectReward();
 
-    rotation += extraRotation;
+    const selectedItem = segmentAngles.find(
+        item => item.segment === selectedReward
+    );
 
-    canvas.style.transform = `rotate(${rotation}deg)`;
+    const pointerAngle = -Math.PI / 2;
 
-    setTimeout(() => {
+    const targetAngle =
+        pointerAngle -
+        (selectedItem.start + selectedItem.end) / 2;
 
-        spinning = false;
-        hasSpun = true;
+    const fullRotations = 6 * TWO_PI;
 
-        localStorage.setItem(storageKey, "true");
+    let finalRotation =
+        fullRotations + targetAngle;
+
+    while (finalRotation <= rotation) {
+        finalRotation += TWO_PI;
+    }
+
+    const startRotation = rotation;
+    const endRotation = finalRotation;
+
+    const duration = 5000;
+    const startTime = performance.now();
+
+    function animate(now) {
+
+        const progress = Math.min(
+            (now - startTime) / duration,
+            1
+        );
+
+        const eased = 1 - Math.pow(1 - progress, 4);
+
+        rotation =
+            startRotation +
+            (endRotation - startRotation) * eased;
+
+        canvas.style.transform =
+            `rotate(${rotation}rad)`;
+
+        if (progress < 1) {
+
+            requestAnimationFrame(animate);
+
+        } else {
+
+            spinning = false;
+
+            localStorage.setItem(STORAGE_KEY, "true");
+
+            spinButton.textContent = "ALREADY PARTICIPATED";
+
+            statusText.textContent =
+                "Your participation has been completed!";
+
+            modal.style.display = "flex";
+
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+
+function checkParticipation() {
+
+    if (localStorage.getItem(STORAGE_KEY)) {
+
+        spinButton.disabled = true;
 
         spinButton.textContent = "ALREADY PARTICIPATED";
 
         statusText.textContent =
-            "Your participation has been completed!";
+            "Thank you! You have already participated.";
 
-        modal.style.display = "flex";
-
-    }, 5200);
+    }
 
 }
 
 spinButton.addEventListener("click", spinWheel);
 
 closeButton.addEventListener("click", () => {
-
     modal.style.display = "none";
-
 });
 
 checkParticipation();
@@ -335,4 +419,3 @@ checkParticipation();
 
 </body>
 </html>
-
