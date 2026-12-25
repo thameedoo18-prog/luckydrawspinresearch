@@ -1,1 +1,338 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Spinner | Thank You</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #17143b, #49308a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 25px;
+    padding: 35px 20px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+h1 {
+    color: #49308a;
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 15px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.wheel-wrapper {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    max-width: 100%;
+    margin: 0 auto 30px;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    transition: transform 5s cubic-bezier(.12,.75,.15,1);
+}
+
+.pointer {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: 0;
+    height: 0;
+    border-left: 17px solid transparent;
+    border-right: 17px solid transparent;
+    border-top: 35px solid #ffb800;
+}
+
+.spin-button {
+    width: 85%;
+    padding: 17px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg,#ffb800,#ff6500);
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgba(255,130,0,.3);
+}
+
+.spin-button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.status {
+    margin-top: 22px;
+    font-size: 14px;
+    color: #777;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0,0,0,.7);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 370px;
+    padding: 35px 25px;
+    border-radius: 22px;
+    text-align: center;
+    animation: appear .35s ease;
+}
+
+@keyframes appear {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-content h2 {
+    color: #49308a;
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.modal-content p {
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.close-button {
+    background: #49308a;
+    color: white;
+    border: none;
+    padding: 13px 35px;
+    border-radius: 30px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+@media(max-width: 380px) {
+    .wheel-wrapper {
+        width: 270px;
+        height: 270px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Lucky Spinner</h1>
+
+    <p class="subtitle">
+        Thank you for taking part in our survey!<br>
+        Spin to enjoy your participation reward.
+    </p>
+
+    <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="600" height="600"></canvas>
+    </div>
+
+    <button class="spin-button" id="spinButton">
+        SPIN NOW
+    </button>
+
+    <p class="status" id="status">
+        You have one opportunity to participate.
+    </p>
+
+</div>
+
+<div class="modal" id="thankYouModal">
+    <div class="modal-content">
+
+        <h2>Thank You!</h2>
+
+        <p>
+            Thank you for participating in our survey.
+            We truly appreciate your time and feedback!
+        </p>
+
+        <button class="close-button" id="closeButton">
+            Close
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const spinButton = document.getElementById("spinButton");
+const statusText = document.getElementById("status");
+const modal = document.getElementById("thankYouModal");
+const closeButton = document.getElementById("closeButton");
+
+const storageKey = "luckySpinnerParticipation";
+
+const segments = [
+    "Thank You",
+    "Bonus Gift",
+    "Special Gift",
+    "Surprise Gift"
+];
+
+const colors = [
+    "#ff5252",
+    "#ffb800",
+    "#2196f3",
+    "#8e44ad"
+];
+
+let hasSpun = localStorage.getItem(storageKey) === "true";
+let spinning = false;
+let rotation = 0;
+
+function drawWheel() {
+
+    const center = 300;
+    const radius = 290;
+    const angle = (Math.PI * 2) / segments.length;
+
+    segments.forEach((segment, index) => {
+
+        const start = index * angle;
+        const end = start + angle;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = colors[index];
+        ctx.fill();
+
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.save();
+
+        ctx.translate(center, center);
+        ctx.rotate(start + angle / 2);
+
+        ctx.fillStyle = "white";
+        ctx.font = "bold 25px Arial";
+        ctx.textAlign = "right";
+
+        ctx.fillText(segment, 255, 8);
+
+        ctx.restore();
+
+    });
+
+    ctx.beginPath();
+    ctx.arc(center, center, 35, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+}
+
+drawWheel();
+
+function checkParticipation() {
+
+    if (hasSpun) {
+
+        spinButton.disabled = true;
+        spinButton.textContent = "ALREADY PARTICIPATED";
+
+        statusText.textContent =
+            "Thank you! Your participation has already been recorded.";
+
+    }
+
+}
+
+function spinWheel() {
+
+    if (spinning || hasSpun) return;
+
+    spinning = true;
+    spinButton.disabled = true;
+
+    statusText.textContent = "Good luck!";
+
+    const extraRotation = 360 * 6 + Math.random() * 360;
+
+    rotation += extraRotation;
+
+    canvas.style.transform = `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+
+        spinning = false;
+        hasSpun = true;
+
+        localStorage.setItem(storageKey, "true");
+
+        spinButton.textContent = "ALREADY PARTICIPATED";
+
+        statusText.textContent =
+            "Your participation has been completed!";
+
+        modal.style.display = "flex";
+
+    }, 5200);
+
+}
+
+spinButton.addEventListener("click", spinWheel);
+
+closeButton.addEventListener("click", () => {
+
+    modal.style.display = "none";
+
+});
+
+checkParticipation();
+
+</script>
+
+</body>
+</html>
+
