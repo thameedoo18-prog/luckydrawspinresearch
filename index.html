@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lucky Spinner | Survey Rewards</title>
+<title>Lucky Spinner - Admin Dashboard</title>
 
 <style>
 * {
@@ -15,42 +15,82 @@
 
 body {
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    padding: 16px;
     font-family: Arial, sans-serif;
     background: linear-gradient(135deg, #17143b, #49308a);
+    color: #222;
 }
 
 .container {
-    background: white;
     width: 100%;
-    max-width: 480px;
-    padding: 35px 20px;
-    border-radius: 25px;
+    max-width: 950px;
+    margin: 20px auto;
+}
+
+.header {
+    color: white;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    margin-bottom: 24px;
 }
 
-h1 {
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #ddd;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.2);
+}
+
+.section-title {
     color: #49308a;
-    font-size: 34px;
-    margin-bottom: 12px;
+    font-size: 21px;
+    margin-bottom: 20px;
 }
 
-.subtitle {
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: bold;
+    color: #49308a;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #ddd;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #49308a;
+}
+
+.privacy {
+    font-size: 12px;
     color: #777;
-    line-height: 1.6;
-    margin-bottom: 30px;
+    margin-top: 7px;
 }
 
 .wheel-wrapper {
-    width: 320px;
-    height: 320px;
-    max-width: 100%;
-    margin: auto;
+    width: min(320px, 100%);
+    aspect-ratio: 1;
     position: relative;
+    margin: 25px auto;
 }
 
 canvas {
@@ -73,14 +113,16 @@ canvas {
 }
 
 .spin-button {
-    margin-top: 30px;
-    width: 85%;
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 20px auto;
     padding: 17px;
     border: none;
     border-radius: 50px;
-    background: linear-gradient(135deg,#ffb800,#ff6500);
+    background: linear-gradient(135deg, #ffb800, #ff6500);
     color: white;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: bold;
     cursor: pointer;
 }
@@ -91,10 +133,89 @@ canvas {
 }
 
 .status {
-    margin-top: 20px;
-    color: #777;
+    text-align: center;
+    color: #666;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    padding: 15px 8px;
+    background: #f3efff;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    color: #49308a;
+    margin-bottom: 5px;
+}
+
+.stat span {
+    color: #666;
+    font-size: 12px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px 10px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+th {
+    background: #49308a;
+    color: white;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 25px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.action-button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.export-button {
+    background: #49308a;
+    color: white;
+}
+
+.clear-button {
+    background: #ffe5e5;
+    color: #b42318;
 }
 
 .modal {
@@ -111,7 +232,7 @@ canvas {
 .modal-content {
     background: white;
     width: 100%;
-    max-width: 370px;
+    max-width: 380px;
     padding: 35px 25px;
     border-radius: 22px;
     text-align: center;
@@ -119,29 +240,55 @@ canvas {
 
 .modal-content h2 {
     color: #49308a;
-    font-size: 28px;
     margin-bottom: 15px;
+}
+
+.reward-result {
+    font-size: 27px;
+    font-weight: bold;
+    color: #ff8500;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
 }
 
 .modal-content p {
     color: #666;
-    line-height: 1.7;
-    margin-bottom: 20px;
+    line-height: 1.6;
 }
 
 .close-button {
+    margin-top: 20px;
+    padding: 13px 35px;
+    border: none;
+    border-radius: 30px;
     background: #49308a;
     color: white;
-    border: none;
-    padding: 13px 35px;
-    border-radius: 30px;
     cursor: pointer;
 }
 
-@media(max-width:380px) {
-    .wheel-wrapper {
-        width: 270px;
-        height: 270px;
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 18px 14px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+
+    .spin-button {
+        font-size: 16px;
     }
 }
 </style>
@@ -151,44 +298,185 @@ canvas {
 
 <div class="container">
 
-    <h1>Lucky Spinner</h1>
-
-    <p class="subtitle">
-        Thank you for participating in our survey!<br>
-        Enjoy your participation reward.
-    </p>
-
-    <div class="wheel-wrapper">
-        <div class="pointer"></div>
-        <canvas id="wheel" width="600" height="600"></canvas>
+    <div class="header">
+        <h1>Lucky Spinner</h1>
+        <p>Admin Participation Dashboard</p>
     </div>
 
-    <button class="spin-button" id="spinButton">
-        SPIN NOW
-    </button>
+    <div class="card">
 
-    <p class="status" id="status">
-        You have one opportunity to participate.
-    </p>
+        <h2 class="section-title">Participant Information</h2>
+
+        <div class="input-group">
+            <label for="playerName">Participant Name *</label>
+            <input
+                type="text"
+                id="playerName"
+                placeholder="Enter participant name"
+                maxlength="80"
+                required
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="phoneNumber">Phone Number *</label>
+            <input
+                type="tel"
+                id="phoneNumber"
+                placeholder="Enter phone number"
+                maxlength="20"
+                required
+                autocomplete="off"
+            >
+            <p class="privacy">
+                Phone number is collected for participation records.
+            </p>
+        </div>
+
+        <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="600" height="600"></canvas>
+        </div>
+
+        <button class="spin-button" id="spinButton" disabled>
+            SPIN NOW
+        </button>
+
+        <p class="status" id="status">
+            Enter participant name and phone number to continue.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="section-title">Participation Overview</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="totalSpins">0</strong>
+                <span>Total Participants</span>
+            </div>
+
+            <div class="stat">
+                <strong>150</strong>
+                <span>Total Limit</span>
+            </div>
+
+            <div class="stat">
+                <strong id="remaining">150</strong>
+                <span>Remaining</span>
+            </div>
+
+            <div class="stat">
+                <strong id="completion">0%</strong>
+                <span>Completed</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="section-title">Reward Quotas</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <strong id="count1">0 / 98</strong>
+                <span>Thank You Gift</span>
+            </div>
+
+            <div class="stat">
+                <strong id="count2">0 / 30</strong>
+                <span>Bonus Gift</span>
+            </div>
+
+            <div class="stat">
+                <strong id="count3">0 / 15</strong>
+                <span>Special Gift</span>
+            </div>
+
+            <div class="stat">
+                <strong id="count4">0 / 7</strong>
+                <span>Grand Gift</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="section-title">Participation Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Participant</th>
+                        <th>Phone Number</th>
+                        <th>Reward</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recordsBody">
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No records available.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="actions">
+
+            <button class="action-button export-button" id="exportButton">
+                Export CSV
+            </button>
+
+            <button class="action-button clear-button" id="clearButton">
+                Clear Records
+            </button>
+
+        </div>
+
+    </div>
 
 </div>
 
+<div class="modal" id="resultModal">
 
-<div class="modal-content">
-    <h2>Congratulations!</h2>
+    <div class="modal-content">
 
-    <p>Your selected reward is:</p>
+        <h2>Congratulations!</h2>
 
-    <h1 id="rewardResult">please spin</h1>
+        <p id="winnerName"></p>
 
-    <p>
-        Thank you for participating in our survey!
-        We truly appreciate your time and feedback.
-    </p>
+        <div class="reward-result" id="rewardResult">
+            Thank You Gift
+        </div>
 
-    <button class="close-button" id="closeButton">
-        Close
-    </button>
+        <p>
+            Thank you for participating in our survey!
+            We truly appreciate your time and feedback.
+        </p>
+
+        <button class="close-button" id="closeButton">
+            Continue
+        </button>
+
+    </div>
+
 </div>
 
 <script>
@@ -196,52 +484,69 @@ canvas {
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 
+const nameInput = document.getElementById("playerName");
+const phoneInput = document.getElementById("phoneNumber");
 const spinButton = document.getElementById("spinButton");
 const statusText = document.getElementById("status");
-const modal = document.getElementById("thankYouModal");
+
+const modal = document.getElementById("resultModal");
 const closeButton = document.getElementById("closeButton");
 
-const STORAGE_KEY = "luckySpinnerCompleted";
-
-
+const STORAGE_KEY = "adminRewardRecords";
+const MAX_PARTICIPANTS = 150;
 
 const segments = [
     {
-        label: "1000 kyats",
-        probability: 65,
+        label: "Thank You Gift",
+        quota: 98,
         color: "#ff5252"
     },
     {
-        label: "2000 kyats",
-        probability: 20,
+        label: "Bonus Gift",
+        quota: 30,
         color: "#ffb800"
     },
     {
-        label: "3000 kyats",
-        probability: 10,
+        label: "Special Gift",
+        quota: 15,
         color: "#2196f3"
     },
     {
-        label: "5000 kyats",
-        probability: 5,
+        label: "Grand Gift",
+        quota: 7,
         color: "#8e44ad"
     }
 ];
 
-const total = segments.reduce(
-    (sum, item) => sum + item.probability, 0
-);
+let records = [];
 
-const TWO_PI = Math.PI * 2;
+try {
+    records = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    if (!Array.isArray(records)) records = [];
+
+} catch {
+    records = [];
+}
 
 let rotation = 0;
 let spinning = false;
 
+const TWO_PI = Math.PI * 2;
+
 const segmentAngles = [];
 let currentAngle = 0;
 
+const totalQuota = segments.reduce(
+    (sum, item) => sum + item.quota,
+    0
+);
+
 segments.forEach(segment => {
-    const angle = TWO_PI * segment.probability / total;
+
+    const angle = TWO_PI * segment.quota / totalQuota;
 
     segmentAngles.push({
         start: currentAngle,
@@ -250,6 +555,7 @@ segments.forEach(segment => {
     });
 
     currentAngle += angle;
+
 });
 
 function drawWheel() {
@@ -271,23 +577,21 @@ function drawWheel() {
         );
 
         ctx.closePath();
+
         ctx.fillStyle = item.segment.color;
         ctx.fill();
 
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = "#fff";
         ctx.lineWidth = 5;
         ctx.stroke();
 
         ctx.save();
 
         ctx.translate(center, center);
+        ctx.rotate((item.start + item.end) / 2);
 
-        ctx.rotate(
-            (item.start + item.end) / 2
-        );
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 25px Arial";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 22px Arial";
         ctx.textAlign = "right";
 
         ctx.fillText(
@@ -302,43 +606,138 @@ function drawWheel() {
 
     ctx.beginPath();
     ctx.arc(center, center, 35, 0, TWO_PI);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fff";
     ctx.fill();
 
 }
 
 drawWheel();
 
-function selectReward() {
+function saveRecords() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
 
-    const random = Math.random() * total;
-    let accumulated = 0;
+function getCount(label) {
+    return records.filter(record => record.reward === label).length;
+}
 
-    for (const item of segments) {
+function updateButton() {
 
-        accumulated += item.probability;
+    const validName = nameInput.value.trim().length > 0;
+    const validPhone = /^[0-9+\-\s()]{6,20}$/.test(phoneInput.value.trim());
+    const available = records.length < MAX_PARTICIPANTS;
 
-        if (random < accumulated) {
-            return item;
-        }
+    spinButton.disabled =
+        !validName || !validPhone || !available || spinning;
+
+    if (!available) {
+        statusText.textContent = "The 150-participant limit has been reached.";
+    } else if (!validName || !validPhone) {
+        statusText.textContent =
+            "Please enter a valid participant name and phone number.";
+    } else {
+        statusText.textContent =
+            "Ready to record " + nameInput.value.trim();
+    }
+
+}
+
+nameInput.addEventListener("input", updateButton);
+phoneInput.addEventListener("input", updateButton);
+
+function updateDashboard() {
+
+    const total = records.length;
+
+    document.getElementById("totalSpins").textContent = total;
+    document.getElementById("remaining").textContent =
+        MAX_PARTICIPANTS - total;
+
+    document.getElementById("completion").textContent =
+        Math.round(total / MAX_PARTICIPANTS * 100) + "%";
+
+    segments.forEach((segment, index) => {
+
+        document.getElementById("count" + (index + 1)).textContent =
+            getCount(segment.label) + " / " + segment.quota;
+
+    });
+
+    const body = document.getElementById("recordsBody");
+
+    body.replaceChildren();
+
+    if (records.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.className = "empty";
+        cell.textContent = "No records available.";
+
+        row.appendChild(cell);
+        body.appendChild(row);
+
+    } else {
+
+        records.forEach(record => {
+
+            const row = document.createElement("tr");
+
+            [
+                record.number,
+                record.name,
+                record.phone,
+                record.reward,
+                record.time
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+
+            });
+
+            body.appendChild(row);
+
+        });
 
     }
 
-    return segments[0];
+    updateButton();
+
+}
+
+// This dashboard is a record-management demonstration.
+// It does not randomly allocate cash prizes.
+
+function chooseAvailableCategory() {
+
+    return segments.find(
+        segment => getCount(segment.label) < segment.quota
+    ) || null;
+
 }
 
 function spinWheel() {
 
-    if (spinning || localStorage.getItem(STORAGE_KEY)) {
+    if (spinning || spinButton.disabled) return;
+
+    const playerName = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+
+    const selectedReward = chooseAvailableCategory();
+
+    if (!selectedReward) {
+        statusText.textContent = "All reward category quotas are full.";
         return;
     }
 
     spinning = true;
-    spinButton.disabled = true;
+    updateButton();
 
-    statusText.textContent = "Good luck!";
-
-    const selectedReward = selectReward();
+    statusText.textContent = "Processing participation...";
 
     const selectedItem = segmentAngles.find(
         item => item.segment === selectedReward
@@ -350,10 +749,7 @@ function spinWheel() {
         pointerAngle -
         (selectedItem.start + selectedItem.end) / 2;
 
-    const fullRotations = 6 * TWO_PI;
-
-    let finalRotation =
-        fullRotations + targetAngle;
+    let finalRotation = 6 * TWO_PI + targetAngle;
 
     while (finalRotation <= rotation) {
         finalRotation += TWO_PI;
@@ -378,8 +774,7 @@ function spinWheel() {
             startRotation +
             (endRotation - startRotation) * eased;
 
-        canvas.style.transform =
-            `rotate(${rotation}rad)`;
+        canvas.style.transform = `rotate(${rotation}rad)`;
 
         if (progress < 1) {
 
@@ -387,38 +782,52 @@ function spinWheel() {
 
         } else {
 
-            spinning = false;
-
-            localStorage.setItem(STORAGE_KEY, "true");
-
-            spinButton.textContent = "ALREADY PARTICIPATED";
-
-            statusText.textContent =
-                "Your participation has been completed!";
-
-            document.getElementById("rewardResult").textContent =
-    selectedReward.label;
-
-modal.style.display = "flex";
+            finishSpin(playerName, phone, selectedReward);
 
         }
+
     }
 
     requestAnimationFrame(animate);
+
 }
 
-function checkParticipation() {
+function finishSpin(playerName, phone, reward) {
 
-    if (localStorage.getItem(STORAGE_KEY)) {
+    records.push({
 
-        spinButton.disabled = true;
+        number: records.length + 1,
 
-        spinButton.textContent = "ALREADY PARTICIPATED";
+        name: playerName,
 
-        statusText.textContent =
-            "Thank you! You have already participated.";
+        phone: phone,
 
-    }
+        reward: reward.label,
+
+        time: new Date().toLocaleString()
+
+    });
+
+    saveRecords();
+
+    updateDashboard();
+
+    spinning = false;
+
+    nameInput.value = "";
+    phoneInput.value = "";
+
+    updateButton();
+
+    statusText.textContent = "Participation recorded successfully!";
+
+    document.getElementById("winnerName").textContent =
+        "Participant: " + playerName;
+
+    document.getElementById("rewardResult").textContent =
+        reward.label;
+
+    modal.style.display = "flex";
 
 }
 
@@ -428,7 +837,64 @@ closeButton.addEventListener("click", () => {
     modal.style.display = "none";
 });
 
-checkParticipation();
+document.getElementById("exportButton").addEventListener("click", () => {
+
+    if (records.length === 0) {
+        alert("No records available.");
+        return;
+    }
+
+    const rows = [
+        ["No.", "Participant", "Phone", "Reward", "Time"],
+
+        ...records.map(record => [
+            record.number,
+            record.name,
+            record.phone,
+            record.reward,
+            record.time
+        ])
+    ];
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "participant-records.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+});
+
+document.getElementById("clearButton").addEventListener("click", () => {
+
+    if (!confirm("Are you sure you want to delete all records?")) {
+        return;
+    }
+
+    records = [];
+
+    saveRecords();
+    updateDashboard();
+
+    statusText.textContent = "Records cleared.";
+
+});
+
+updateDashboard();
 
 </script>
 
