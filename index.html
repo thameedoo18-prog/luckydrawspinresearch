@@ -712,14 +712,39 @@ function updateDashboard() {
 // This dashboard is a record-management demonstration.
 // It does not randomly allocate cash prizes.
 
-function chooseAvailableCategory() {
+//function chooseAvailableCategory() {
 
-    return segments.find(
-        segment => getCount(segment.label) < segment.quota
-    ) || null;
+  //  return segments.find(
+    //    segment => getCount(segment.label) < segment.quota
+   // ) || null;
 
+//}
+function createRewardPool() {
+
+    const pool = [];
+
+    segments.forEach(segment => {
+
+        const remaining =
+            segment.quota - getCount(segment.label);
+
+        for (let i = 0; i < remaining; i++) {
+            pool.push(segment);
+        }
+
+    });
+
+    // Fisher-Yates shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+
+    }
+
+    return pool;
 }
-
 function spinWheel() {
 
     if (spinning || spinButton.disabled) return;
